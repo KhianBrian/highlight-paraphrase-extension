@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Highlight-to-Paraphrase</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 320px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #ffffff;
+      color: #111827;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid #f3f4f6;
+      background: #f9fafb;
+    }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      background: #4f46e5;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo svg { width: 16px; height: 16px; fill: #fff; }
+
+    .header-text h1 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.2;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    /* ── API key section ── */
+    .section {
+      padding: 14px 16px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .key-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .key-input {
+      flex: 1;
+      font-size: 13px;
+      padding: 7px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+      color: #111827;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    .key-input:focus {
+      border-color: #4f46e5;
+    }
+
+    .save-btn {
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .save-btn:hover { background: #4338ca; }
+
+    .status-msg {
+      font-size: 12px;
+      color: #10b981;
+      margin-top: 6px;
+      min-height: 16px;
+    }
+
+    .status-msg.error { color: #dc2626; }
+
+    /* ── How to use ── */
+    .how-section {
+      padding: 14px 16px;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ede9fe;
+      color: #4f46e5;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-text {
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      padding: 10px 16px;
+      border-top: 1px solid #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f9fafb;
+    }
+
+    .footer-note {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .key-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d1d5db;
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    .key-status-dot.active { background: #10b981; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 5h12v2H3V5zm0 4h12v2H3V9zm0 4h8v2H3v-2zm15-4l4 4-4 4v-3h-4V9h4V5z"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>Highlight-to-Paraphrase</h1>
+      <p>AI-powered text rewriter</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Groq API Key</div>
+    <div class="key-row">
+      <input
+        type="password"
+        class="key-input"
+        id="apiKeyInput"
+        placeholder="gsk_..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button class="save-btn" id="saveBtn">Save</button>
+    </div>
+    <div class="status-msg" id="statusMsg"></div>
+  </div>
+
+  <div class="how-section">
+    <div class="section-label">How to use</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">Highlight any text on a webpage</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">Click the <strong>Paraphrase</strong> button that appears above the selection</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Read the rewritten text in the popup and click <strong>Copy</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="footer-note">
+      <span class="key-status-dot" id="keyDot"></span>
+      <span id="keyStatusText">No API key saved</span>
+    </span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
